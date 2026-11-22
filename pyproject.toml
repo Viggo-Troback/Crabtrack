@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crabtrack"
+version = "0.1.0"
+description = "End-to-end pipeline for crab migration pattern analysis from top-down video."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "opencv-python>=4.9",
+    "pandas>=2.1",
+    "scipy>=1.11",
+    "pyside6>=6.6",
+    "torch>=2.3",
+    "ultralytics>=8.3",
+]
+
+[project.optional-dependencies]
+# Offline auto-labelling (OWLv2 zero-shot detection + SAM 2 masks).
+autolabel = [
+    "transformers>=4.45",
+    "sam2>=1.0",
+]
+dev = ["pytest>=8"]
+
+[project.scripts]
+crabtrack = "crabtrack.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
