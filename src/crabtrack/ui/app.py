@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 from PySide6.QtWidgets import QApplication
 
+from crabtrack.pipeline.results import Results
 from crabtrack.ui.main_window import MainWindow
 
 
@@ -15,7 +17,11 @@ def run(path: str | None = None) -> int:
     win = MainWindow()
     win.show()
     if path:
-        win.open_source(path)
+        if Results.is_results_dir(path):
+            win.open_results(path)
+        elif Path(path).is_file():
+            win.setup.open_source(path)
+            win.stack.setCurrentWidget(win.setup)
     return app.exec()
 
 

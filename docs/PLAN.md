@@ -11,7 +11,8 @@ Fixed top-down tripod video → tracks, headings and shell size for every crab. 
    - The box covers the whole crab including legs.
    - 4 shell keypoints: front, rear, left, right.
    - Boots, hands and tripod legs appear in training frames as background, so the model learns to ignore them.
-3. **Tracking:** ByteTrack, plus an offline pass that joins broken tracks.
+3. **Tracking:** a constant-velocity Kalman filter with Hungarian matching, working in world mm. Its parameters are set in the app. An offline pass then joins broken tracks.
+   *(Built. The colour-based stand-in detector is used until the model is trained.)*
 4. **Analysis**, per sampling interval:
    - Position: the shell centre in world metres, plus x/y relative to the crab's start point.
    - Body heading (rear→front) and travel direction. These differ because the crabs walk sideways.
@@ -21,6 +22,16 @@ Fixed top-down tripod video → tracks, headings and shell size for every crab. 
    - Body length × leg span from a SAM 2 outline and a rectangle aligned to the body.
    - Compared with the median over several frames; large differences are flagged.
 6. **Proofreading:** one image per crab showing its keypoints, outline and measurements in mm. It is linked from the data table.
+
+## App workflow *(built)*
+Start → Setup (video, output folder, calibration frame) → Parameters (video range, detector, Kalman/tracking, analysis, outputs and plots) → Run (progress, live preview, log, cancel) → Results (summary, files, plots) → Viewer.
+
+In the Viewer:
+- Play the video with each crab's ID, size and heading drawn on it.
+- A side table lists the crabs; each row has a checkbox to show that crab's full path, including crabs that have left the screen.
+- Clicking a crab shows its proofread image.
+
+`scripts/make_demo_video.py` builds a synthetic test video from the reference frames.
 
 ## Training data (automatic, no hand-clicking)
 1. OWLv2 ("red crab") finds boxes, and SAM 2 turns each into a whole-crab mask.
@@ -38,10 +49,11 @@ Fixed top-down tripod video → tracks, headings and shell size for every crab. 
 - [x] 1. Project setup (conda env, package, CLI, tests)
 - [x] 2. Calibration, with a desktop app screen
 - [ ] 3. Auto-labelling and training. **Waiting for video.**
-- [ ] 4. Detection and tracking → `tracks.csv` and an overlay video
-- [ ] 5. Analysis and measurement → `crabs.csv` and proofread images
-- [ ] 6. Full app: run with progress
-- [ ] 7. Review screen: sortable crab table and flagging
+- [x] 4. Detection and tracking → `tracks.csv` and an overlay video. Detection uses the colour stand-in for now.
+- [x] 5. Analysis and measurement → `crabs.csv`, proofread images and plots. The SAM 2 leg-span measurement is still to do.
+- [x] 6. Full app: workflow pages, run with progress
+- [x] 7. Video viewer: crab table, path toggles, proofread panel
+- [ ] Plug in the trained model and check everything on real video
 - [ ] 8. README: install and usage
 
 ## Needed

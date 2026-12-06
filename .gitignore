@@ -2,9 +2,15 @@
 __pycache__/
 *.egg-info/
 .pytest_cache/
-# Model weights and generated data
+.ipynb_checkpoints/
+
+# All data lives in data/ (not in git): videos, Crabtrack results, SAM 3 labels,
+# the YOLO dataset and trained models. See data/README layout in README.md.
+data/
 *.pt
 *.pth
+*.MTS
+*.mp4
 runs/
-data/
 outputs/
+notebooks/out/

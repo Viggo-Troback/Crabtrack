@@ -55,7 +55,22 @@ Conda env file
 
 ## Project Structure
 
-<!-- Briefly describe the main folders and files. -->
+```
+src/crabtrack/     the app and pipeline (calibration, detection, tracking, analysis, export, ui)
+tests/             pytest suite
+scripts/           helper scripts (e.g. the synthetic demo video)
+training/          SAM 3 auto-labelling and YOLO-seg training (notebooks + helpers)
+notebooks/         analysis notebooks (e.g. heading vs. crowding)
+data/              all data, not in git:
+  projects/<recording>/          one folder per recording
+    calibration.json
+    crabtrack/                   Crabtrack results for the full video
+    <clip>/                      a clip: video, crabtrack/ results, sam3/ labels
+  training/
+    yolo_dataset/                exported SAM 3 labels (YOLO-seg format)
+    runs/<run>/weights/best.pt   trained models
+  demo/                          synthetic demo video for the tests
+```
 
 ## Roadmap
 

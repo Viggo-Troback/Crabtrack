@@ -29,21 +29,28 @@ def find_corners(
     largest detectable pattern is searched for on a downscaled copy first.
     """
     gray = _gray(image)
-    if pattern is None:
-        scale = min(1.0, 960 / max(gray.shape))
-        small = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    if pattern is not None:
+        c = _refine(gray, pattern)
+        return None if c is None else (tuple(pattern), c)
+    # Fast search on a downscaled copy, then full resolution (compressed video
+    # frames can lose edges when downscaled). Every hit must refine at full res.
+    for scale in (min(1.0, 960 / max(gray.shape)), 1.0):
+        img = gray if scale == 1.0 else cv2.resize(gray, None, fx=scale, fy=scale,
+                                                   interpolation=cv2.INTER_AREA)
         for cand in _CANDIDATES:
-            ok, _ = cv2.findChessboardCornersSB(small, cand)
-            if ok:
-                pattern = cand
-                break
-        else:
-            return None
-    flags = cv2.CALIB_CB_EXHAUSTIVE | cv2.CALIB_CB_ACCURACY
-    ok, corners = cv2.findChessboardCornersSB(gray, pattern, flags=flags)
-    if not ok:
-        return None
-    return tuple(pattern), corners.reshape(-1, 2)
+            if cv2.findChessboardCornersSB(img, cand)[0]:
+                c = _refine(gray, cand)
+                if c is not None:
+                    return cand, c
+    return None
+
+
+def _refine(gray: np.ndarray, pattern) -> np.ndarray | None:
+    for flags in (cv2.CALIB_CB_EXHAUSTIVE | cv2.CALIB_CB_ACCURACY, 0):
+        ok, corners = cv2.findChessboardCornersSB(gray, tuple(pattern), flags=flags)
+        if ok:
+            return corners.reshape(-1, 2)
+    return None
 
 
 def board_points_mm(pattern: tuple[int, int], square_mm: float) -> np.ndarray:

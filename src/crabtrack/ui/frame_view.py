@@ -22,6 +22,7 @@ class FrameView(QGraphicsView):
 
     lineFinished = Signal(object, object)
     hoverPixel = Signal(float, float)
+    clickedPixel = Signal(float, float)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -86,6 +87,9 @@ class FrameView(QGraphicsView):
 
     def mousePressEvent(self, e):
         if self._mode is None:
+            if e.button() == Qt.LeftButton:
+                p = self.mapToScene(e.position().toPoint())
+                self.clickedPixel.emit(p.x(), p.y())
             return super().mousePressEvent(e)
         if e.button() != Qt.LeftButton:
             return
