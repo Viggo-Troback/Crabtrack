@@ -141,7 +141,7 @@ The notebooks in `training/` build a segmentation model without hand labelling:
 1. **`prepair_data.ipynb`:** runs SAM 3 locally (Apple Silicon/MPS or CPU) with the text prompts `"crab"` and `"crab back"` on every Nth frame. It then pairs each back plate with its crab, derives the keypoints and direction, and exports a YOLO-seg dataset to `data/training/yolo_dataset/`. Train/val are split in blocks of consecutive frames, so that near-duplicate frames don't leak into val.
 2. **`train_light.ipynb`:** trains a lightweight YOLO-seg model. It then compares the model against SAM 3 side by side on a video (IoU of the crab and plate masks) and writes `data/training/runs/<run>/weights/best.pt`.
 
-Point the app's detector at that `best.pt`. To make a new model the default, copy it to `best.pt` in the project root.
+The app uses `best.pt` in the project root by default. To switch models, choose another file under **Parameters → Detection** (the **Default** button switches back), or copy a new model over `best.pt` to make it the new default.
 
 The bundled `best.pt` is the `crab_seg_bucket` run. It was fine-tuned from the general field model on the bucket dataset (100 epochs, imgsz 960) and reached a mask mAP50-95 of 0.89 on that dataset's val split.
 

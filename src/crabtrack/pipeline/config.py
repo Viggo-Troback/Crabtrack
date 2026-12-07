@@ -9,6 +9,14 @@ from pathlib import Path
 from crabtrack.export.plots import PLOTS
 from crabtrack.tracking.kalman import TrackerParams
 
+# The trained YOLO-seg model shipped with the repo (project root).
+DEFAULT_WEIGHTS = Path(__file__).resolve().parents[3] / "best.pt"
+
+
+def default_weights() -> str:
+    """Path of the bundled model, or "" if it is not there (e.g. a non-editable install)."""
+    return str(DEFAULT_WEIGHTS) if DEFAULT_WEIGHTS.is_file() else ""
+
 
 @dataclass
 class RunConfig:
@@ -23,7 +31,7 @@ class RunConfig:
 
     # detection
     detector: str = "yolo"          # "yolo" (trained model) | "color" (baseline, tests only)
-    weights: str = ""
+    weights: str = field(default_factory=default_weights)
     det_conf: float = 0.35
 
     # tracking

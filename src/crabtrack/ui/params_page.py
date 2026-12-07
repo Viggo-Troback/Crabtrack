@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from crabtrack.export.plots import PLOTS
-from crabtrack.pipeline.config import RunConfig
+from crabtrack.pipeline.config import RunConfig, default_weights
 from crabtrack.tracking.kalman import TrackerParams
 from crabtrack.ui.widgets import NavBar, page_header
 
@@ -86,12 +86,17 @@ class ParamsPage(QWidget):
         box = QGroupBox("Detection")
         v = QVBoxLayout(box)
         self.ed_weights = QLineEdit()
-        self.ed_weights.setPlaceholderText("trained model, e.g. best.pt in the project root")
+        self.ed_weights.setPlaceholderText("trained model (.pt)")
         bw = QPushButton("Browse…")
         bw.clicked.connect(self._browse_weights)
+        bd = QPushButton("Default")
+        bd.setToolTip("Use the model shipped with Crabtrack (best.pt in the project root).")
+        bd.clicked.connect(lambda: self.ed_weights.setText(default_weights()))
+        bd.setEnabled(bool(default_weights()))
         wrow = QHBoxLayout()
         wrow.addWidget(self.ed_weights, 1)
         wrow.addWidget(bw)
+        wrow.addWidget(bd)
         self.sp_conf = _dspin(0.35, 0.05, 0.95, 0.05, 2, "", "Minimum detection confidence.")
         v.addWidget(QLabel("Trained model (YOLO-seg or YOLO-pose weights)"))
         v.addLayout(wrow)
@@ -211,7 +216,8 @@ class ParamsPage(QWidget):
         self.sp_start.setValue(c.start_s)
         self.sp_end.setValue(c.end_s)
         self.sp_step.setValue(c.frame_step)
-        self.ed_weights.setText(c.weights)
+        w = c.weights if c.weights and Path(c.weights).is_file() else default_weights()
+        self.ed_weights.setText(w)
         self.sp_conf.setValue(c.det_conf)
         t = c.tracker
         self.sp_q.setValue(t.process_noise)
