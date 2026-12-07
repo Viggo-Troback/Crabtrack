@@ -86,7 +86,7 @@ class ParamsPage(QWidget):
         box = QGroupBox("Detection")
         v = QVBoxLayout(box)
         self.ed_weights = QLineEdit()
-        self.ed_weights.setPlaceholderText("trained model, e.g. data/training/runs/<run>/weights/best.pt")
+        self.ed_weights.setPlaceholderText("trained model, e.g. best.pt in the project root")
         bw = QPushButton("Browse…")
         bw.clicked.connect(self._browse_weights)
         wrow = QHBoxLayout()

@@ -8,6 +8,8 @@ __pycache__/
 # the YOLO dataset and trained models. See data/README layout in README.md.
 data/
 *.pt
+# ...except the current trained YOLO-seg model, shipped with the repo
+!/best.pt
 *.pth
 *.MTS
 *.mp4

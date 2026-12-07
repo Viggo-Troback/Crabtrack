@@ -39,7 +39,7 @@ class YoloSegDetector:
             raise ValueError(
                 f"{weights} has no 'crab' class (its classes: {', '.join(list(ids)[:6])}"
                 f"{', …' if len(ids) > 6 else ''}). This looks like the untrained base model; "
-                "choose the trained one, e.g. data/training/runs/<run>/weights/best.pt.")
+                "choose the trained one, e.g. best.pt in the project root.")
         self.crab_cls = ids["crab"]
         self.plate_cls = ids.get("back_plate", -1)   # without plates: keypoints from the crab mask, conf 0
         self.cone_deg, self.pair_min_inside = claw_cone_deg, pair_min_inside
