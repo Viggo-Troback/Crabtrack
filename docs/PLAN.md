@@ -7,19 +7,19 @@ Fixed top-down tripod video → tracks, headings and shell size for every crab. 
    - Checkerboard → ground-plane scale in mm. Lens correction when the board is filmed in 3 or more positions.
    - Alternative: a known-length object.
    - North set from the compass needle.
-2. **Detection:** one YOLO-pose model (`yolo11s-pose`).
-   - The box covers the whole crab including legs.
-   - 4 shell keypoints: front, rear, left, right.
+2. **Detection** *(done)*: a YOLO-seg model with two classes, whole crab and back plate.
+   - 4 shell keypoints (front, rear, left, right) are derived from the back-plate mask; the claw side is the front.
+   - YOLO-pose weights are still accepted; the colour detector remains as a no-training baseline for the tests.
    - Boots, hands and tripod legs appear in training frames as background, so the model learns to ignore them.
 3. **Tracking:** a constant-velocity Kalman filter with Hungarian matching, working in world mm. Its parameters are set in the app. An offline pass then joins broken tracks.
-   *(Built. The colour-based stand-in detector is used until the model is trained.)*
+   *(Built.)*
 4. **Analysis**, per sampling interval:
    - Position: the shell centre in world metres, plus x/y relative to the crab's start point.
    - Body heading (rear→front) and travel direction. These differ because the crabs walk sideways.
    - Heading change and speed.
 5. **Measurement:** once per crab, in the frame where it is closest to the image's optical centre (least distortion).
    - Shell width and length from the keypoints.
-   - Body length × leg span from a SAM 2 outline and a rectangle aligned to the body.
+   - Body length × leg span from the whole-crab mask and a rectangle aligned to the body *(to do)*.
    - Compared with the median over several frames; large differences are flagged.
 6. **Proofreading:** one image per crab showing its keypoints, outline and measurements in mm. It is linked from the data table.
 
@@ -34,11 +34,10 @@ In the Viewer:
 `scripts/make_demo_video.py` builds a synthetic test video from the reference frames.
 
 ## Training data (automatic, no hand-clicking)
-1. OWLv2 ("red crab") finds boxes, and SAM 2 turns each into a whole-crab mask.
-2. A colour and shape filter keeps only masks with a dark shell inside a red body.
-3. Keypoints come from fitting an ellipse to the dark shell. The claw side is the front.
-4. Ambiguous crabs are painted out of the image. The user does a quick accept/reject pass over overlay images.
-5. Train YOLO-pose on these labels. Optionally, pseudo-label more frames with the trained model and retrain.
+1. SAM 3 runs locally (`training/sam3_local.py`) with the text prompts "crab" and "crab back" on every Nth frame.
+2. Each back plate is paired with its crab (`training/plates.py`), giving size, keypoints and direction.
+3. Every kept frame is exported as a YOLO-seg dataset, split into train/val in blocks of consecutive frames (`training/export_seg.py`).
+4. A lightweight YOLO-seg model is trained and compared with SAM 3 side by side (`training/train_light.ipynb`, `training/compare_seg.py`).
 
 ## Outputs
 - `tracks.csv`: one row per crab per sample.
@@ -48,15 +47,17 @@ In the Viewer:
 ## Milestones
 - [x] 1. Project setup (conda env, package, CLI, tests)
 - [x] 2. Calibration, with a desktop app screen
-- [ ] 3. Auto-labelling and training. **Waiting for video.**
-- [x] 4. Detection and tracking → `tracks.csv` and an overlay video. Detection uses the colour stand-in for now.
-- [x] 5. Analysis and measurement → `crabs.csv`, proofread images and plots. The SAM 2 leg-span measurement is still to do.
+- [x] 3. Auto-labelling (SAM 3) and YOLO-seg training
+- [x] 4. Detection and tracking → `tracks.csv` and an overlay video. Detection uses the trained YOLO-seg model.
+- [x] 5. Analysis and measurement → `crabs.csv`, proofread images and plots. The leg-span measurement is still to do.
 - [x] 6. Full app: workflow pages, run with progress
 - [x] 7. Video viewer: crab table, path toggles, proofread panel
-- [ ] Plug in the trained model and check everything on real video
-- [ ] 8. README: install and usage
+- [x] Plug in the trained model and check everything on real video
+- [x] 8. README: install and usage
+- [x] Review in the viewer: exclude, join, not-a-crab, checked
 
-## Needed
-- Sample video(s), including the calibration part.
+## Next
+- Body length × leg span measurement.
+- Heading-change and crowding analysis across recordings (`notebooks/`).
 - The checkerboard square size in mm.
 - Calibration tip: keep the board clear of objects for a moment, ideally filmed in 3 or more positions. The compass can go on the board separately, just for north.

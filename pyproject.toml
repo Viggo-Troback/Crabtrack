@@ -23,10 +23,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Offline auto-labelling (OWLv2 zero-shot detection + SAM 2 masks).
+# Offline auto-labelling and training notebooks (SAM 3 via transformers).
 autolabel = [
-    "transformers>=4.45",
-    "sam2>=1.0",
+    "transformers>=5.0",
+    "tqdm",
+    "ipywidgets",
+    "imageio-ffmpeg",
 ]
 dev = ["pytest>=8"]
 
